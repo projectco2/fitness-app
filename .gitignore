@@ -1,0 +1,25 @@
+# Build output and manually downloaded dependencies
+/target/
+/out/
+*.class
+*.jar
+
+# Club data and local backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.log
+
+# IDE and OS metadata
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

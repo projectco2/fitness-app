@@ -1,0 +1,49 @@
+name: Verify
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            java: '17'
+          - os: windows-latest
+            java: '25'
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Verify with the Unix wrapper
+        if: runner.os == 'Linux'
+        run: |
+          chmod +x ./mvnw
+          ./mvnw --batch-mode --no-transfer-progress clean verify
+      - name: Verify with the Windows wrapper
+        if: runner.os == 'Windows'
+        run: .\mvnw.cmd --batch-mode --no-transfer-progress clean verify
+      - name: Check the executable JAR without starting the app
+        shell: python
+        run: |
+          from zipfile import ZipFile
+
+          with ZipFile('target/fitness-app.jar') as jar:
+              jar.getinfo('gym/Main.class')
+              manifest = jar.read('META-INF/MANIFEST.MF').splitlines()
+              assert b'Main-Class: gym.Main' in manifest
+              assert b'Enable-Native-Access: ALL-UNNAMED' in manifest
+              assert b'Multi-Release: true' in manifest
+              assert b'org.sqlite.JDBC' in jar.read('META-INF/services/java.sql.Driver').splitlines()
