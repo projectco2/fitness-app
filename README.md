@@ -64,7 +64,7 @@ javac -version
 Если у вас есть доступ к репозиторию и установлен [Git](https://git-scm.com/downloads):
 
 ```sh
-git clone https://github.com/sandra-toropova-alexandra/fitness-app.git
+git clone https://github.com/sandra-alexandra/fitness-app.git
 cd fitness-app
 ```
 
